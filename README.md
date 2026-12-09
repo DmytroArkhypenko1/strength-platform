@@ -132,6 +132,44 @@ $env:DOTENV_CONFIG_PATH = ".env.test"
 pnpm --filter api test:e2e
 ```
 
+## Branching strategy
+
+| Branch | Purpose |
+|---|---|
+| `main` | Default branch for stable releases |
+| `dev` | Integration of completed development work |
+| `feature/*` | Work on an individual Issue |
+
+The development flow is:
+
+```text
+feature branches -> dev -> main
+```
+
+For each implementation task:
+
+1. Select the Issue and move it from **Todo** to **In Progress**.
+2. Update the local `dev` branch.
+3. Create the Issue's feature branch from `dev`.
+4. Implement the change and run the relevant tests.
+5. Commit with the Issue number and push the feature branch.
+6. Open a pull request targeting `dev` and reference the Issue.
+7. Review the diff and validation results. Once CI is configured, confirm the latest checks pass.
+8. Merge the PR into `dev` using **Create a merge commit**.
+9. Verify the integrated work and move the Issue to **Ready for release**.
+
+New tasks start from the latest `dev`:
+
+```shell
+git switch dev
+git pull --ff-only origin dev
+git switch -c feature/example-task
+```
+
+Сhanges are submitted through PRs rather than direct development pushes to `dev` or `main`.
+
+A release PR merges `dev` into `main` using **Create a merge commit**, preserving the original commits and their Issue references.
+
 ## API capabilities
 
 | Area | Available functionality |
