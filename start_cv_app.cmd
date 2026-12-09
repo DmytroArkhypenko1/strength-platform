@@ -1,0 +1,1 @@
+.\services\vision\.venv\Scripts\python.exe services/vision/app.py

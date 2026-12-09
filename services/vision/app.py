@@ -23,6 +23,10 @@ with gr.Blocks() as demo:
         label="Video with landmarks",
         height=420,
     )
+    gr.Markdown(
+        "Landmark visibility: green ≥ 0.8; yellow ≥ 0.5; "
+        "gray < 0.5. Colors do not indicate correct technique."
+    )
     result_json = gr.File(label="Download landmark data")
 
     analyze.click(
