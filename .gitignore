@@ -16,3 +16,7 @@ apps/api/.windsurf/
 apps/api/.agents/
 apps/api/.claude/
 apps/api/skills-lock.json
+
+# Local CV models and generated videos
+services/vision/models/*.task
+services/vision/outputs/
