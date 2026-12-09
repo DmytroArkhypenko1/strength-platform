@@ -66,26 +66,73 @@ def serialize_landmarks(landmarks):
 def draw_pose(frame, landmarks):
     height, width = frame.shape[:2]
     points = {}
+    visibility = {}
+    low_visibility_count = 0
 
     for index, point in enumerate(landmarks):
-        visible = (point.visibility or 0) >= VISIBILITY_THRESHOLD
-        inside = 0 <= point.x <= 1 and 0 <= point.y <= 1
+        score = point.visibility or 0.0
+        visibility[index] = score
 
-        if visible and inside:
+        if score < VISIBILITY_THRESHOLD:
+            low_visibility_count += 1
+
+        if 0 <= point.x <= 1 and 0 <= point.y <= 1:
             points[index] = (
                 round(point.x * (width - 1)),
                 round(point.y * (height - 1)),
             )
 
     for start, end in CONNECTIONS:
-        if start in points and end in points:
-            cv2.line(
-                frame, points[start], points[end],
-                (0, 220, 0), 2, cv2.LINE_AA,
-            )
+        if start not in points or end not in points:
+            continue
 
-    for position in points.values():
-        cv2.circle(frame, position, 4, (0, 180, 255), -1)
+        weakest_score = min(visibility[start], visibility[end])
+
+        if weakest_score < VISIBILITY_THRESHOLD:
+            continue
+
+        color = (
+            (0, 220, 0)
+            if weakest_score >= 0.8
+            else (0, 200, 255)
+        )
+
+        cv2.line(
+            frame,
+            points[start],
+            points[end],
+            color,
+            2,
+            cv2.LINE_AA,
+        )
+
+    for index, position in points.items():
+        score = visibility[index]
+
+        if score >= 0.8:
+            color = (0, 220, 0)
+        elif score >= VISIBILITY_THRESHOLD:
+            color = (0, 200, 255)
+        else:
+            color = (150, 150, 150)
+
+        cv2.circle(frame, position, 4, color, -1)
+
+    label = (
+        f"Low visibility: {low_visibility_count}/{len(landmarks)}"
+    )
+
+    # Чёрная обводка делает текст читаемым на светлом фоне.
+    cv2.putText(
+        frame, label, (12, 30),
+        cv2.FONT_HERSHEY_SIMPLEX, 0.6,
+        (0, 0, 0), 4, cv2.LINE_AA,
+    )
+    cv2.putText(
+        frame, label, (12, 30),
+        cv2.FONT_HERSHEY_SIMPLEX, 0.6,
+        (255, 255, 255), 1, cv2.LINE_AA,
+    )
 
 
 def process_video(video_path):
